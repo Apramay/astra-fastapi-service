@@ -1,0 +1,473 @@
+openapi: 3.1.0
+info:
+  title: Astronaut Service Layer API
+  version: 1.0.0
+  description: |
+    REST API for managing astronauts, missions, and mission assignments.
+    This specification is traceable to requirements via x-req-ids on each operation.
+servers:
+  - url: /api/v1
+tags:
+  - name: Health
+  - name: Astronauts
+  - name: Missions
+  - name: MissionAssignments
+paths:
+  /health:
+    get:
+      tags: [Health]
+      summary: Health check
+      operationId: getHealth
+      x-req-ids: [REQ-015]
+      responses:
+        "200":
+          description: Service is healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthResponse"
+  /astronauts:
+    post:
+      tags: [Astronauts]
+      summary: Create astronaut
+      operationId: createAstronaut
+      x-req-ids: [REQ-001, REQ-014, REQ-016, REQ-017]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AstronautCreate"
+      responses:
+        "201":
+          description: Astronaut created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AstronautResponse"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "409":
+          $ref: "#/components/responses/ConflictError"
+    get:
+      tags: [Astronauts]
+      summary: List astronauts
+      operationId: listAstronauts
+      x-req-ids: [REQ-003, REQ-018]
+      responses:
+        "200":
+          description: List of astronauts
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/AstronautResponse"
+                required: [items]
+  /astronauts/{astronaut_name}:
+    parameters:
+      - $ref: "#/components/parameters/AstronautNamePath"
+    get:
+      tags: [Astronauts]
+      summary: Get astronaut by name
+      operationId: getAstronaut
+      x-req-ids: [REQ-002, REQ-014, REQ-018]
+      responses:
+        "200":
+          description: Astronaut record
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AstronautResponse"
+        "404":
+          $ref: "#/components/responses/NotFoundError"
+    put:
+      tags: [Astronauts]
+      summary: Update astronaut
+      operationId: updateAstronaut
+      x-req-ids: [REQ-004, REQ-014, REQ-016, REQ-017]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AstronautUpdate"
+      responses:
+        "200":
+          description: Updated astronaut
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AstronautResponse"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "404":
+          $ref: "#/components/responses/NotFoundError"
+    delete:
+      tags: [Astronauts]
+      summary: Delete astronaut
+      operationId: deleteAstronaut
+      x-req-ids: [REQ-005, REQ-014, REQ-017]
+      responses:
+        "204":
+          description: Astronaut deleted
+        "404":
+          $ref: "#/components/responses/NotFoundError"
+  /missions:
+    post:
+      tags: [Missions]
+      summary: Create mission
+      description: Create a logical mission resource.
+      operationId: createMission
+      x-req-ids: [REQ-006, REQ-014, REQ-016, REQ-017]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MissionCreate"
+      responses:
+        "201":
+          description: Mission created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MissionResponse"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "409":
+          $ref: "#/components/responses/ConflictError"
+    get:
+      tags: [Missions]
+      summary: List missions
+      operationId: listMissions
+      x-req-ids: [REQ-008, REQ-018]
+      responses:
+        "200":
+          description: List of missions
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/MissionResponse"
+                required: [items]
+  /missions/{mission_name}:
+    parameters:
+      - $ref: "#/components/parameters/MissionNamePath"
+    get:
+      tags: [Missions]
+      summary: Get mission by name
+      operationId: getMission
+      x-req-ids: [REQ-007, REQ-014, REQ-018]
+      responses:
+        "200":
+          description: Mission record
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MissionResponse"
+        "404":
+          $ref: "#/components/responses/NotFoundError"
+    put:
+      tags: [Missions]
+      summary: Update mission
+      operationId: updateMission
+      x-req-ids: [REQ-009, REQ-014, REQ-016, REQ-017]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MissionUpdate"
+      responses:
+        "200":
+          description: Updated mission
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MissionResponse"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "404":
+          $ref: "#/components/responses/NotFoundError"
+    delete:
+      tags: [Missions]
+      summary: Delete mission
+      operationId: deleteMission
+      x-req-ids: [REQ-010, REQ-014, REQ-017]
+      responses:
+        "204":
+          description: Mission deleted
+        "404":
+          $ref: "#/components/responses/NotFoundError"
+  /missions/{mission_name}/astronauts:
+    parameters:
+      - $ref: "#/components/parameters/MissionNamePath"
+    post:
+      tags: [MissionAssignments]
+      summary: Assign astronaut to mission
+      operationId: assignAstronautToMission
+      x-req-ids: [REQ-011, REQ-014, REQ-016, REQ-017]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MissionAssignmentCreate"
+      responses:
+        "201":
+          description: Assignment created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MissionAssignmentResponse"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "404":
+          $ref: "#/components/responses/NotFoundError"
+        "409":
+          $ref: "#/components/responses/ConflictError"
+    get:
+      tags: [MissionAssignments]
+      summary: List astronauts assigned to mission
+      operationId: listMissionAstronauts
+      x-req-ids: [REQ-012, REQ-014, REQ-018]
+      responses:
+        "200":
+          description: Mission assignment list
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/MissionAssignmentResponse"
+                required: [items]
+        "404":
+          $ref: "#/components/responses/NotFoundError"
+  /missions/{mission_name}/astronauts/{astronaut_name}:
+    parameters:
+      - $ref: "#/components/parameters/MissionNamePath"
+      - $ref: "#/components/parameters/AstronautNamePath"
+    delete:
+      tags: [MissionAssignments]
+      summary: Remove astronaut from mission
+      operationId: removeAstronautFromMission
+      x-req-ids: [REQ-013, REQ-014, REQ-017]
+      responses:
+        "204":
+          description: Assignment removed
+        "404":
+          $ref: "#/components/responses/NotFoundError"
+
+components:
+  parameters:
+    AstronautNamePath:
+      name: astronaut_name
+      in: path
+      required: true
+      schema:
+        type: string
+      description: Astronaut identifier (name)
+    MissionNamePath:
+      name: mission_name
+      in: path
+      required: true
+      schema:
+        type: string
+      description: Mission identifier (name)
+
+  responses:
+    ValidationError:
+      description: Invalid request payload or parameters
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+          examples:
+            validation:
+              value:
+                error_code: validation_error
+                message: Request validation failed
+                details:
+                  field: dob
+                  issue: invalid_format
+    NotFoundError:
+      description: Requested resource was not found
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+          examples:
+            notFound:
+              value:
+                error_code: not_found
+                message: Resource not found
+                details:
+                  resource: astronaut
+                  id: Neil Armstrong
+    ConflictError:
+      description: Request conflicts with existing state
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+          examples:
+            conflict:
+              value:
+                error_code: conflict
+                message: Duplicate assignment for mission and astronaut
+                details:
+                  mission_name: Apollo 11
+                  astronaut_name: Neil Armstrong
+
+  schemas:
+    HealthResponse:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [ok]
+      required: [status]
+
+    AstronautCreate:
+      type: object
+      properties:
+        name:
+          type: string
+        dob:
+          type: string
+          format: date
+        birthplace:
+          type: string
+        university_name:
+          type: string
+      required: [name, dob, birthplace, university_name]
+
+    AstronautUpdate:
+      type: object
+      properties:
+        dob:
+          type: string
+          format: date
+        birthplace:
+          type: string
+        university_name:
+          type: string
+      additionalProperties: false
+
+    AstronautResponse:
+      type: object
+      properties:
+        name:
+          type: string
+        dob:
+          type: string
+          format: date
+        birthplace:
+          type: string
+        university_name:
+          type: string
+      required: [name, dob, birthplace, university_name]
+
+    MissionCreate:
+      type: object
+      properties:
+        mission_name:
+          type: string
+        ship_name:
+          type: string
+        mission_start_date:
+          type: string
+          format: date-time
+        mission_end_date:
+          type: string
+          format: date-time
+      required: [mission_name]
+
+    MissionUpdate:
+      type: object
+      properties:
+        ship_name:
+          type: string
+        mission_start_date:
+          type: string
+          format: date-time
+        mission_end_date:
+          type: string
+          format: date-time
+      additionalProperties: false
+
+    MissionResponse:
+      type: object
+      properties:
+        mission_name:
+          type: string
+        ship_name:
+          type: string
+          nullable: true
+        mission_start_date:
+          type: string
+          format: date-time
+          nullable: true
+        mission_end_date:
+          type: string
+          format: date-time
+          nullable: true
+      required: [mission_name]
+
+    MissionAssignmentCreate:
+      type: object
+      properties:
+        astronaut_name:
+          type: string
+        ship_name:
+          type: string
+        mission_start_date:
+          type: string
+          format: date-time
+        mission_end_date:
+          type: string
+          format: date-time
+      required: [astronaut_name]
+
+    MissionAssignmentResponse:
+      type: object
+      properties:
+        mission_name:
+          type: string
+        astronaut_name:
+          type: string
+        ship_name:
+          type: string
+          nullable: true
+        mission_start_date:
+          type: string
+          format: date-time
+          nullable: true
+        mission_end_date:
+          type: string
+          format: date-time
+          nullable: true
+      required: [mission_name, astronaut_name]
+
+    ErrorResponse:
+      type: object
+      properties:
+        error_code:
+          type: string
+        message:
+          type: string
+        details:
+          type: object
+          additionalProperties: true
+      required: [error_code, message]
